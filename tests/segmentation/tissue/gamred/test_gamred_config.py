@@ -121,7 +121,7 @@ def test_to_hdf5_dict_contains_expected_keys():
 
     data = config.to_hdf5_dict()
 
-    assert data["tissdet_mag"] == config.tissdet_mag
+    assert data["segmentation_mag"] == config.segmentation_mag
     assert data["thr_min"] == config.thr_min
     assert data["remove_green_pen"] == config.remove_green_pen
     assert data["remove_black_pen"] == config.remove_black_pen
@@ -148,12 +148,12 @@ def test_to_algorithm_dict():
 def test_from_dict_ignores_unknown_fields():
     config = GaMRedConfig.from_dict(
         {
-            "tissdet_mag": 5.0,
+            "segmentation_mag": 5.0,
             "unknown_field": "ignored",
         }
     )
 
-    assert config.tissdet_mag == 5.0
+    assert config.segmentation_mag == 5.0
     assert not hasattr(config, "unknown_field")
 
 
@@ -202,7 +202,7 @@ def test_from_yaml(tmp_path):
 
     yaml_path.write_text(
         """
-tissdet_mag: 5.0
+segmentation_mag: 5.0
 vis_mag: 0.625
 out_dir: results
 collectors:
@@ -220,7 +220,7 @@ postprocess_steps:
 
     config = GaMRedConfig.from_yaml(yaml_path)
 
-    assert config.tissdet_mag == 5.0
+    assert config.segmentation_mag == 5.0
     assert config.vis_mag == 0.625
     assert config.out_dir == "results"
 

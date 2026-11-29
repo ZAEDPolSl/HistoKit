@@ -1,6 +1,5 @@
-import sys
-from pathlib import Path
 
+from pathlib import Path
 from .base import BaseCohortPipeline
 from ..builder import build_segmenter
 from ...slide.slide import Slide

@@ -2,7 +2,8 @@
 
 Welcome to the HistoKit documentation.
 
-HistoKit is a toolkit for computational pathology workflows, including tissue segmentation, artifact segmentation, whole-slide image processing, patch extraction, stain normalization, augmentation, and cohort-level processing.
+HistoKit is a toolkit for computational pathology workflows, including tissue segmentation, artifact segmentation, whole-slide image processing, patch extraction, stain normalization, and augmentation.
+It provides interface for parallel processing.
 
 ## Quick links
 

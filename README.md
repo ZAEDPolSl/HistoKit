@@ -1,7 +1,7 @@
 <h1 align="center">HistoKit</h1>
 
 <p align="center">
-  <strong>A Python toolkit for computational pathology and whole-slide image processing</strong>
+  <strong>A Python toolkit for computational pathology and whole-slide image preprocessing</strong>
 </p>
 
 <p align="center">
@@ -31,7 +31,7 @@
 **HistoKit** is a Python package designed to simplify whole-slide image
 (WSI) processing in digital and computational pathology research.
 
-It integrates tissue detection, artifact detection, patch extraction,
+It integrates tissue and artifact segmentation, patch extraction,
 stain normalization, and image augmentation into a unified toolkit,
 supporting histopathological image analysis and deep learning workflows.
 
@@ -43,8 +43,8 @@ supporting histopathological image analysis and deep learning workflows.
 
 | Feature | Description |
 | :--- | :--- |
-| 🔬 **Tissue detection** | Identify tissue regions within whole-slide images and separate them from the background. |
-| 🧹 **Artifact detection** | Detect histological artifacts using GrandQC-based deep learning segmentation. |
+| 🔬 **Tissue segmentation** | Identify tissue regions within whole-slide images and separate them from the background. |
+| 🧹 **Artifact segmentation** | Segment artifacts using GrandQC-based deep learning segmentation. |
 | 🧩 **Patch extraction** | Extract image patches with configurable size, magnification, and stride. |
 | 🎨 **Stain normalization** | Reduce staining variability using Macenko, Vahadane, and Reinhard normalization methods. |
 | 🔄 **Image augmentation** | Apply common image transformations for histopathological image analysis and deep learning workflows. |
@@ -206,7 +206,7 @@ licensing information, please refer to the
 
 <p align="center">
   <strong>HistoKit</strong><br>
-  <sub>Developed for digital and computational pathology research.</sub>
+  <sub>Developed with Scientific Curiosity</sub>
 </p>
 
 <p align="center">

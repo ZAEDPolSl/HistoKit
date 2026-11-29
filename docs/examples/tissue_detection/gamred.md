@@ -1,8 +1,13 @@
-### GaMRed-based Tissue Segmentation
+# GaMRed-based Tissue Segmentation
 
-HistoKit implements a tissue segmentation method based on the **GaMRed algorithm** (Marczyk et al., 2020), which combines Gaussian Mixture Model (GMM) decomposition of color intensity distributions with adaptive thresholding and morphological post-processing. The method was selected for its robustness to inter-slide color variability and effective refinement of tissue segmentation masks.
+[![License](https://img.shields.io/badge/License-CC_BY--NC--ND_4.0-blue)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+[![Citation](https://img.shields.io/badge/Citation-Required-red)](https://github.com/cpath-ukk/grandqc#citation)
+[![Use](https://img.shields.io/badge/Use-Non--Commercial-yellow)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
-#### Segmentation algorithm
+
+HistoKit implements a tissue segmentation method (Marczyk et al., 2025) based on the **GaMRed algorithm** (Marczyk et al., 2020), which combines Gaussian Mixture Model (GMM) decomposition of color intensity distributions with adaptive thresholding and morphological post-processing.
+
+## Segmentation algorithm
 
 The tissue detection pipeline consists of the following steps:
 
@@ -12,7 +17,7 @@ The tissue detection pipeline consists of the following steps:
 
 3. **Tissue vs Background segmentation** – pixels with intensity values exceeding the corresponding thresholds in at least two RGB channels are classified as background.
 
-4. **Artifact removal** – optional filtering enables the exclusion of low-chroma artifacts and black marker annotations.
+4. **Artifact removal** – optional filtering enables the exclusion of low-chroma artifacts and black and green marker annotations.
 
 5. **Morphological post-processing** – the resulting binary tissue mask is refined using morphological closing, opening, and hole filling.
 
@@ -21,7 +26,9 @@ To identify two clusters: one with large tissue regions and the second one with 
 The minimum area of the cluster representing larger tissue regions, minus one pixel, determines the final removal threshold. 
 This approach adapts to the distribution of tissue region sizes rather than relying on a fixed proportion of the slide area.
 
-#### Configuration file
+## Tutorial
+
+[![Open Example](https://img.shields.io/badge/Open-Example-blue?logo=jupyter&logoColor=white)](https://github.com/ZAEDPolSl/HistoKit/blob/main/Examples/Example02_TissueDetection.ipynb)
 
 ## Configuration
 
@@ -40,7 +47,7 @@ out_dir: ./outputs
 
 # magnification settings
 vis_mag: 2.5
-tissdet_mag: 4
+segmentation_mag: 4
 
 # tissue detection
 thr_min: 178.5
@@ -103,7 +110,7 @@ collectors:
 | Parameter | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
 | `vis_mag` | `float` | `2.5` | Magnification used to generate visualization outputs. |
-| `tissdet_mag` | `float` | `4` | Magnification at which tissue segmentation and mask post-processing are performed. |
+| `segmentation_mag` | `float` | `4` | Magnification at which tissue segmentation and mask post-processing are performed. |
 
 !!! note "Processing magnification"
 
@@ -190,7 +197,7 @@ $$
 where $H$ and $W$ denote the height and width of the binary mask.
 
 The initial threshold may be further refined using k-means clustering
-($k=2$) of logarithmically transformed connected-component areas.
+$(k=2)$ of logarithmically transformed connected-component areas.
 
 One cluster represents relatively large
 tissue regions. The final threshold is determined as the minimum
@@ -223,6 +230,62 @@ visualizations are collected during tissue detection.
 The list of collectors can be customized according to the required
 processing outputs and quality control needs.
 
+## Output visualizations
+
+HistoKit provides configurable output collectors that allow users
+to save and visualize intermediate and final segmentation results.
+
+The desired collectors can be enabled in the algorithm configuration:
+
+```yaml
+# Outputs / visualizations
+collectors:
+  - name: ThumbnailCollector
+  - name: SegmentationOverlayCollector
+  - name: HistogramCollector
+  - name: MaskCollector
+```
+
+
+<div class="grid cards collector-grid" markdown>
+
+-   :material-image-outline: **ThumbnailCollector**
+
+    ---
+
+    Generates a low-resolution preview of the original slide.
+
+    ![Slide thumbnail](../../assets/images/slide.png)
+
+-   :material-layers-outline: **SegmentationOverlayCollector**
+
+    ---
+
+    Visualizes segmentation results overlaid on the original slide.
+
+    ![Segmentation overlay](../../assets/images/tissue_overlay.png)
+
+-   :material-chart-histogram: **HistogramCollector**
+
+    ---
+
+    Visualizes pixel distributions for each color channel in the RGB color space.
+    The yellow line indicates the calculated threshold value.
+    The Y-axis is presented on a logarithmic scale.
+
+    ![Histogram](../../assets/images/histogram.png)
+
+-   :material-image-filter-black-white: **MaskCollector**
+
+    ---
+
+    Provides a visualization of the generated segmentation mask
+    (tissue is white and background is black).
+
+    ![Segmentation mask](../../assets/images/mask.png)
+
+</div>
+
 !!! tip "Quality control"
 
     Use `SegmentationOverlayCollector` and `HistogramCollector` to
@@ -232,6 +295,10 @@ processing outputs and quality control needs.
 
 
 ## :material-format-quote-close: References and citations
+
+For the main HistoKit publication and additional method-specific
+references, please refer to the
+[:material-book-open-variant: HistoKit citation guide](https://zaedpolsl.github.io/HistoKit/citations/).
 
 The tissue detection method implemented in HistoKit is based on the
 GaMRed algorithm, originally developed for adaptive filtering of
@@ -296,6 +363,3 @@ the following publications.
     }
     ```
 
-For the main HistoKit publication and additional method-specific
-references, please refer to the
-[:material-book-open-variant: HistoKit citation guide](https://zaedpolsl.github.io/HistoKit/citations/).

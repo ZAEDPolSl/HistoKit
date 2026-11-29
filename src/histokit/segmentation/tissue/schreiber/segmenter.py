@@ -4,17 +4,14 @@ from typing import Dict
 import numpy as np
 from skimage.filters import threshold_otsu
 from scipy.signal import convolve2d
-
-from ....slide.bbox import BBox
 from ....slide.mask import SpatialMask
 from ...base import Segmenter
 from ...collectors.base import OutputKind
-from ...utils import apply_mask
 from ....savers.base import Saver
 from ....slide.slide import Slide
-from .config import HeThrConfig
+from .config import SchreiberConfig
 
-class HeThrSegmenter(Segmenter):
+class SchreiberSegmenter(Segmenter):
 
     """Segment tissue regions in whole-slide images using the H&E Otsu Thresholding algorithm developed by  B.A. Schreiber et al.
 
@@ -25,7 +22,7 @@ class HeThrSegmenter(Segmenter):
     
     Parameters 
     ---------- 
-    config : HeThrConfig 
+    config : SchreiberConfig 
         Configuration object controlling thresholding, magnifications, pen-mark removal, post-processing, visualization, output paths, and saver settings. 
     output_collector : optional 
         Object used to collect intermediate and visualization outputs. If ``None``, it is created from ``config.build_output_collector()``. 
@@ -34,7 +31,7 @@ class HeThrSegmenter(Segmenter):
         
     Attributes 
     ---------- 
-    config : HeThrConfig 
+    config : SchreiberConfig 
         Segmenter configuration. 
     output_collector : optional 
         Collector used for storing generated outputs such as thumbnails, overlays, and histograms. 
@@ -45,7 +42,7 @@ class HeThrSegmenter(Segmenter):
 
     def __init__(
         self,
-        config: HeThrConfig,
+        config: SchreiberConfig,
         output_collector=None,
         saver=None,
     ):
@@ -72,9 +69,9 @@ class HeThrSegmenter(Segmenter):
         print(f"Segmenting tissue for the slide: {basename} using H&E Thresholding algorithm (B.A. Schreiber et al. 2024) ...") if verbose else None
 
         t0 = time.perf_counter()
-        print(f"Reading slide at magnification {self.config.tissdet_mag}...") 
+        print(f"Reading slide at magnification {self.config.segmentation_mag}...")
         # 1. read region at chosen magnification
-        region_np = np.array(slide.read_region(mag = self.config.tissdet_mag))
+        region_np = np.array(slide.read_region(mag = self.config.segmentation_mag))
 
         # 2. normalize image to the range [0, 1]
         region_np = region_np / 255.0
@@ -128,7 +125,7 @@ class HeThrSegmenter(Segmenter):
         )
 
         # 9. Split mask into regions and scale to save magnification
-        mask = SpatialMask(mask.astype(np.uint8) * 255, mag=self.config.tissdet_mag)
+        mask = SpatialMask(mask.astype(np.uint8) * 255, mag=self.config.segmentation_mag)
         regions = mask.split_regions()
 
         mask_array = []
@@ -149,7 +146,7 @@ class HeThrSegmenter(Segmenter):
             "mask": mask_array,
             "bbox": bbox_list,
 
-            "mag_det": self.config.tissdet_mag,
+            "mag_det": self.config.segmentation_mag,
             "mag_save": self.config.save_mag,
 
             "mag_l0": slide.mag,

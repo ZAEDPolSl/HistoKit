@@ -1,10 +1,7 @@
 import math
 import os
-import sys
 import time
-import warnings
-from PIL import Image
-from histokit.slide.mask import SpatialMask
+from ....slide.mask import SpatialMask
 from .config import GrandQCConfig
 from ...collectors.base import OutputKind
 import numpy as np
@@ -18,10 +15,6 @@ from ...base import Segmenter
 from ...utils import get_weights
 import segmentation_models_pytorch as smp
 from ....savers.base import Saver
-
-import sys
-import importlib
-
 import warnings
 
 warnings.filterwarnings(
@@ -29,8 +22,6 @@ warnings.filterwarnings(
     category=FutureWarning,
     module=r"torch\.jit\._script"
 )
-
-
 
 
 # If you use GrandQC or benchmark in your research, please cite the following paper:
@@ -43,11 +34,9 @@ warnings.filterwarnings(
 
 class GrandQCSegmenter(Segmenter):
 
-    def __init__(self, 
-                 config: GrandQCConfig, 
-                 output_collector=None, 
-                 saver=None):
+    def __init__(self, config: GrandQCConfig, output_collector=None, saver=None):
         
+        super().__init__()
         self.config = config
 
         # Visualisations and other partial results
@@ -94,12 +83,12 @@ class GrandQCSegmenter(Segmenter):
             # When there is no tissue mask provided, patches will be 
             # extracted from the entire slide.
 
-            w, h = slide.get_size_at_mag(self.config.det_mag)
+            w, h = slide.get_size_at_mag(self.config.segmentation_mag)
 
             tissue_mask = {
                 "mask": [np.ones((h, w), dtype=bool)],
                 "bbox": [np.array([0, 0, w, h])],
-                "mag_save": self.config.det_mag,
+                "mag_save": self.config.segmentation_mag,
             }
 
 
@@ -112,7 +101,7 @@ class GrandQCSegmenter(Segmenter):
             "bbox": [],
             "raw_mask": [] if self.config.save_raw_mask else None,
 
-            "mag_det": self.config.det_mag,
+            "mag_det": self.config.segmentation_mag,
             "mag_save": self.config.save_mag,
 
             "mag_l0": slide.mag,
@@ -138,7 +127,7 @@ class GrandQCSegmenter(Segmenter):
 
             region_np = np.array(slide.read_masked_object(
                 mask=mask,
-                mag=self.config.det_mag,
+                mag=self.config.segmentation_mag,
                 pad_value=self.config.pad_value,
             ))
 
@@ -237,7 +226,7 @@ class GrandQCSegmenter(Segmenter):
 
             # 7. Scale the predicted mask and raw mask to the save magnification.            
             pred_mask = SpatialMask(pred_mask, 
-                                    bbox=bbox.scale(target_mag=self.config.det_mag)).scale(target_mag=self.config.save_mag)
+                                    bbox=bbox.scale(target_mag=self.config.segmentation_mag)).scale(target_mag=self.config.save_mag)
             
             # Skip regions that become too small after scaling to the save magnification.
             if pred_mask.bbox.w < 1 or pred_mask.bbox.h < 1:
@@ -253,7 +242,7 @@ class GrandQCSegmenter(Segmenter):
             result["bbox"].append(pred_mask.bbox.numpy())
 
             raw_mask = SpatialMask(raw_mask, 
-                                   bbox=bbox.scale(target_mag=self.config.det_mag),
+                                   bbox=bbox.scale(target_mag=self.config.segmentation_mag),
                                    kind="prob").scale(target_mag=self.config.save_mag)
 
             if self.config.save_raw_mask:
@@ -277,7 +266,7 @@ class GrandQCSegmenter(Segmenter):
         # 9. Collect outputs for visualization (optional)
         if self.config.collectors:
             
-            # Visialisation are done for a whole slide, so masks are 
+            # Visualisation are done for a whole slide, so masks are
             # scaled and merged to a single mask.
             thumb = np.array(slide.read_region(mag=self.config.vis_mag))
             masks_vis = [m.scale(target_mag=self.config.vis_mag) for m in masks_vis]

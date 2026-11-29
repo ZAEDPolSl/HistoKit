@@ -16,14 +16,14 @@ logging:
 
 stages:
   tissue_detection:
-    enabled: false
+    enabled: true
     algorithm: gamred
     config_path: ./gamred.yaml
     parallel_workers: 4
     overwrite: false
 
   artifact_detection:
-    enabled: false
+    enabled: true
     algorithm: grandqc
     config_path: ./grandqc.yaml
     parallel_workers: 1
@@ -32,12 +32,12 @@ stages:
       dir: None
 
   statistics:
-    algorithm: stats
+    algorithm: true
     config_path: ./stats.yaml
     enabled: false
     parallel_workers: 1
     artifact_source:
-      dir:   C:/Users/julia/Desktop/HistoKit_10_10_2025/artifact_detection/grandqc/masks/
+      dir:   None
 
   geojson:
     algorithm: geojson
@@ -45,4 +45,4 @@ stages:
     enabled: true
     parallel_workers: 3
     artifact_source:
-      dir:  C:/Users/julia/Desktop/HistoKit_10_10_2025/artifact_detection/grandqc/masks/
+      dir:  None

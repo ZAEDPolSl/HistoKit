@@ -144,7 +144,7 @@ def test_segment_returns_expected_result_keys(monkeypatch, tmp_path):
     assert result["basename"] == "slide_001"
     assert result["method"] == "GaMRed"
     assert result["type"] == "tissue_mask"
-    assert result["mag_det"] == config.tissdet_mag
+    assert result["mag_det"] == config.segmentation_mag
     assert result["mag_save"] == config.save_mag
     assert result["mag_l0"] == slide.mag
     assert result["mpp_l0"] == slide.mpp

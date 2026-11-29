@@ -1,10 +1,8 @@
 from __future__ import annotations
-
 import copy
 from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any, ClassVar
-
 import yaml
 
 from .collectors.base import (

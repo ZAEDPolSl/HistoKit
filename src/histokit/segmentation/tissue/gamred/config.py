@@ -1,5 +1,4 @@
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any, ClassVar
 
 from ...config import BaseAlgorithmConfig, CollectorConfig
@@ -37,7 +36,7 @@ class GaMRedConfig(BaseAlgorithmConfig):
     ]
 
     vis_mag: float = 1.0
-    tissdet_mag: float = 2.5
+    segmentation_mag: float = 2.5
 
     thr_min: float = 0.7 * 255
     split_regions: bool = True
@@ -67,7 +66,7 @@ class GaMRedConfig(BaseAlgorithmConfig):
         data.update(
             {
                 "vis_mag": self.vis_mag,
-                "tissdet_mag": self.tissdet_mag,
+                "segmentation_mag": self.segmentation_mag,
                 "thr_min": self.thr_min,
                 "split_regions": self.split_regions,
                 "remove_green_pen": self.remove_green_pen,

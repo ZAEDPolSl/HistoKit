@@ -8,6 +8,14 @@ from ...collectors.image import (
     ImageOutputCollector,
 )
 
+# If you use GrandQC or benchmark in your research, please cite the following paper:
+# Weng Z. et al. "GrandQC: a comprehensive solution to quality control problem in digital pathology"
+# Nature Communications (2024). https://doi.org/10.1038/s41467-024-54769-y
+# For more information visit: https://github.com/cpath-ukk/grandqc
+# Note: GrandQC is distributed under a non-commercial license, and that use is subject to the terms of the original GrandQC license:
+# https://github.com/cpath-ukk/grandqc?tab=License-1-ov-file
+# Non Comemercial, Academic Use Only!
+
 @dataclass
 class GrandQCConfig(BaseAlgorithmConfig):
     algorithm_name: ClassVar[str] = "GrandQC"
@@ -30,7 +38,7 @@ class GrandQCConfig(BaseAlgorithmConfig):
     model_path: str | Path | None = None
 
     grandqc_mpp: float = 1.0
-    det_mag: float = 10.0
+    segmentation_mag: float = 10.0
     vis_mag: float = 1.0
 
     patch_size_model: int = 512
@@ -74,7 +82,7 @@ class GrandQCConfig(BaseAlgorithmConfig):
                 if self.model_path is not None
                 else None,
                 "grandqc_mpp": self.grandqc_mpp,
-                "det_mag": self.det_mag,
+                "segmentation_mag": self.segmentation_mag,
                 "vis_mag": self.vis_mag,
                 "patch_size_model": self.patch_size_model,
                 "patch_size": self.patch_size,

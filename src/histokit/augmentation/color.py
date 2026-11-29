@@ -51,7 +51,7 @@ class ColorJitter(Transform):
         arr = img.astype(np.float32)
 
         # Brightness
-        if self.brightness_range[1] > 0:
+        if self.brightness_range != (0, 0):
             factor = 1.0 + random.uniform(*self.brightness_range)
             arr = arr * factor
 

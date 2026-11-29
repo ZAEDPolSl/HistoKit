@@ -3,7 +3,6 @@ from typing import Literal
 import numpy as np
 from PIL import Image
 from skimage.measure import label, regionprops
-import warnings
 from .bbox import BBox
 
 MaskKind = Literal["label", "prob", "binary"] 

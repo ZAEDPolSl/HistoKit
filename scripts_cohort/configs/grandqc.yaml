@@ -1,4 +1,11 @@
 # grandqc.yaml
+# If you use GrandQC in your research, please cite the following paper:
+# Weng Z. et al. "GrandQC: a comprehensive solution to quality control problem in digital pathology"
+# Nature Communications (2024). https://doi.org/10.1038/s41467-024-54769-y
+# For more information visit: https://github.com/cpath-ukk/grandqc
+# Note: GrandQC is distributed under a non-commercial license, and that use is subject to the terms of the original GrandQC license:
+# https://github.com/cpath-ukk/grandqc?tab=License-1-ov-file
+# Non Comemercial, Academic Use Only!
 
 # output
 saver: hdf5
@@ -14,7 +21,7 @@ batch_size: 8
 num_workers: 2
 
 # magnification
-det_mag: 10.0
+segmentation_mag: 10.0
 vis_mag: 2.5
 
 # patches

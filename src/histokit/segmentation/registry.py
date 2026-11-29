@@ -1,12 +1,9 @@
-from .tissue.he_thr.config import HeThrConfig
-from .tissue.he_thr.segmenter import HeThrSegmenter
-
+from .tissue.schreiber.config import SchreiberConfig
+from .tissue.schreiber.segmenter import SchreiberSegmenter
 from .tissue.gamred.config import GaMRedConfig
 from .tissue.gamred.segmenter import GaMRedSegmenter
-
 from .artifact.grandqc.config import GrandQCConfig
 from .artifact.grandqc.segmenter import GrandQCSegmenter
-
 
 SEGMENTER_REGISTRY = {
     "gamred": {
@@ -20,9 +17,9 @@ SEGMENTER_REGISTRY = {
         "type": "artifact",
     },
 
-    "hethr": {
-        "config": HeThrConfig,
-        "segmenter": HeThrSegmenter,
+    "schreiber": {
+        "config": SchreiberConfig,
+        "segmenter": SchreiberSegmenter,
         "type": "tissue",
     },
 }

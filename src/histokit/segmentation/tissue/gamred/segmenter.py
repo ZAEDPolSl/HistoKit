@@ -74,7 +74,7 @@ class GaMRedSegmenter(Segmenter):
         t0 = time.perf_counter()
 
         # 1. read region at chosen magnification
-        region_np = np.array(slide.read_region(mag = self.config.tissdet_mag))
+        region_np = np.array(slide.read_region(mag = self.config.segmentation_mag))
 
         # 2. get thresholds
         thr, R, G, B = get_thr_image(region_np, thr_min=self.config.thr_min)
@@ -157,7 +157,7 @@ class GaMRedSegmenter(Segmenter):
         )
 
         # 8. Split mask into regions and scale to save magnification
-        mask = SpatialMask(mask.astype(np.uint8) * 255, mag=self.config.tissdet_mag)
+        mask = SpatialMask(mask.astype(np.uint8) * 255, mag=self.config.segmentation_mag)
         regions = mask.split_regions()
 
         mask_array = []
@@ -178,7 +178,7 @@ class GaMRedSegmenter(Segmenter):
             "mask": mask_array,
             "bbox": bbox_list,
 
-            "mag_det": self.config.tissdet_mag,
+            "mag_det": self.config.segmentation_mag,
             "mag_save": self.config.save_mag,
 
             "mag_l0": slide.mag,

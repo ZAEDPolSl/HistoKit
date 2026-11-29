@@ -1,20 +1,30 @@
 from .base import Transform, OneOf, Compose
-from .noise import GaussianBlur, MedianBlur, MotionBlur
-from .color import ColorJitter, SaltAndPepper, GaussianNoise
+from .noise import (
+    GaussianBlur,
+    MedianBlur,
+    MotionBlur,
+    JPEGCompression,
+    SaltAndPepper,
+    GaussianNoise,
+)
+from .color import ColorJitter
 from .rotations import RandomFlip, RandomRotation
 from .stain_normalization import StainNormalizationTransform
 
+
 __all__ = [
+
     "Transform",
     "OneOf",
     "Compose",
+    "RandomFlip",
+    "RandomRotation",
+    "ColorJitter",
     "GaussianBlur",
     "MedianBlur",
     "MotionBlur",
-    "ColorJitter",
+    "JPEGCompression",
     "SaltAndPepper",
     "GaussianNoise",
-    "RandomFlip",
-    "RandomRotation",
-    "StainNormalizationTransform"
+    "StainNormalizationTransform",
 ]

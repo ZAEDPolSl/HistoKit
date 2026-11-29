@@ -18,9 +18,22 @@ Under the CC BY-NC-ND 4.0 license, you may:
 - **Publish research results obtained using HistoKit**, including scientific articles, conference papers, theses, and research reports, with appropriate citations to HistoKit and any relevant third-party methods.
 - **Use HistoKit in non-commercial educational activities**, including teaching, training, and academic demonstrations.
 
-## Attribution and Citation
+!!! warning "Disclaimer"
 
-When using HistoKit in academic research, please acknowledge the software and cite its original publication:
+    HistoKit is provided **"AS IS"**, without warranties of any
+    kind, express or implied.
+
+    The authors assume no responsibility for errors, software
+    failures, implementation issues, data loss, inaccurate results,
+    or other problems arising from the use of HistoKit.
+
+    HistoKit is intended for **research purposes only** and is not
+    validated or approved for clinical diagnosis or medical
+    decision-making.
+
+### Attribution and Citation
+
+When using HistoKit in academic research, please acknowledge the software and cite the publication:
 
 **Merta, J., & Marczyk, M. (2026).** HistoKit: Fast and Accurate Tissue and Artifact Detection and Data Processing for Whole Slide Histopathological Imaging. *Proceedings of BIOSTEC 2026.*
 
@@ -34,11 +47,17 @@ For complete citation instructions, see the **Citations** section of the documen
 
 HistoKit incorporates or interfaces with third-party libraries, algorithms, and pretrained models that may be distributed under licenses different from the HistoKit license.
 
-**The HistoKit license does not replace or override the licenses of third-party components.**
+!!! warning "Third-Party Licenses"
+
+    **The HistoKit license does not replace or override the
+    licenses of third-party components.**
+
+    All third-party components remain subject to their
+    respective licenses and terms of use.
 
 ### GrandQC
 
-HistoKit provides artifact detection functionality based on the GrandQC deep learning model.
+HistoKit provides artifact segmentation module based on the GrandQC.
 
 GrandQC and its pretrained model weights are subject to their own licensing terms and are intended for non-commercial academic use.
 
@@ -49,12 +68,3 @@ Users must comply with the applicable GrandQC license when downloading, using, m
 
 The original GrandQC publication must be cited when its model or associated methods are used.
 
-## Disclaimer
-
-HistoKit is provided **"AS IS"**, without warranties of any kind, express or implied.
-
-The authors assume no responsibility for errors, software failures, implementation issues, data loss, inaccurate results, or other problems arising from the use of HistoKit.
-
-HistoKit is intended for research purposes and is not validated or approved for clinical diagnosis or medical decision-making.
-
-For further information, refer to the full [CC BY-NC-ND 4.0 license](https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.en).

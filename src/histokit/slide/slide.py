@@ -510,8 +510,7 @@ class Slide:
             bbox_scaled = bbox.scale(target_mpp=mpp)
             region = self._read_region_mpp(mpp, bbox_scaled)
         elif level is not None:
-            bbox_scaled = bbox.scale(target_mag=self.level_mag[level])
-            region = self._read_region_level(level, bbox_scaled)
+            region = self._read_region_level(level, bbox)
         else:
             raise ValueError("Must provide one of level, mag, or mpp to determine read_region resolution.")
         return region.convert(color_mode)
@@ -789,55 +788,92 @@ class Slide:
 
     def read_masked_slide(
             self,
-            bboxes: Sequence[Union[BBox, Sequence[int], np.ndarray]],
-            masks: Sequence[np.ndarray],
+            masks: Sequence[SpatialMask],
             *,
-            mag_bbox: float | None = None,
-            mpp_bbox: float | None = None,
             mag: float | None = None,
             mpp: float | None = None,
             color_mode: str = "RGB",
             max_pixels: int | None = None,
-            pad_value: tuple[int, int, int] = (255, 255, 255)
+            pad_value: tuple[int, int, int] = (255, 255, 255),
     ) -> Image.Image:
 
-        if len(bboxes) != len(masks):
-            raise ValueError(
-                f"bboxes and masks must have the same length, "
-                f"got {len(bboxes)} and {len(masks)}"
+        if (mag is None) == (mpp is None):
+            raise ValueError("Provide exactly one of mag or mpp.")
+
+        if color_mode != "RGB":
+            raise ValueError("Only RGB color mode is supported.")
+
+        # Determine output slide dimensions
+        width, height = self.get_full_slide_size(
+            mag=mag,
+            mpp=mpp,
+        )
+
+        # Check memory constraints
+        if max_pixels is not None:
+            if width * height > max_pixels:
+                raise MemoryError(
+                    "The requested slide size exceeds the maximum "
+                    "allowed number of pixels."
+                )
+
+        # Handle empty segmentation results
+        if len(masks) == 0:
+            return Image.new(
+                color_mode,
+                (width, height),
+                color=pad_value,
             )
 
-        if mag is None and mpp is None:
-            raise ValueError("Provide exactly one of mag or mpp")
+        # Scale all masks to the target resolution
+        regions = []
 
-        if mag is not None and mpp is not None:
-            raise ValueError("Provide exactly one of mag or mpp")
+        for mask in masks:
 
-        masks = [self.normalize_mask(mask) for mask in masks]
+            if not isinstance(mask, SpatialMask):
+                raise TypeError("Each mask must be a SpatialMask.")
 
-        full_mask = SpatialMask.merge_regions(masks, bboxes, self.get_full_slide_size(mag=mag_bbox, mpp=mpp_bbox))
+            if mask.kind != "label" or mask.data.ndim != 2:
+                raise ValueError("Expected a 2D label mask.")
 
-        slide_size = self.get_full_slide_size(mag=mag, mpp=mpp)
+            if mag is not None:
+                mask_out = mask.scale(target_mag=mag)
+            else:
+                mask_out = mask.scale(target_mpp=mpp)
 
-        if max_pixels is not None:
-            n_pixels = slide_size[0] * slide_size[1]
-            if n_pixels > max_pixels:
-                raise MemoryError("The requested slide size exceeds the maximum allowed pixels size and can be memory intensive. " \
-                "Please consider using a lower magnification or increasing the max_pixels limit.")
-            
-        full_mask = Image.fromarray(full_mask).resize(slide_size, resample=Image.Resampling.NEAREST)
-        mask_arr = np.asarray(full_mask)
-        slide = np.array(self.read_region(mag=mag, mpp=mpp, color_mode=color_mode))
+            regions.append(mask_out.binarize())
 
+        # Merge regions into a full-slide spatial mask
+        full_mask = SpatialMask.merge_regions(
+            regions=regions,
+            shape=(height, width),
+        )
 
-        if slide.ndim == 3:
-            mask_arr = mask_arr[..., None]
+        # Read the entire slide at the target resolution
+        slide = self.read_region(
+            bbox=BBox(
+                [0, 0, width, height],
+                mag=mag,
+                mpp=mpp,
+            ),
+            mag=mag,
+            mpp=mpp,
+            color_mode=color_mode,
+        )
 
-        region_masked = slide * mask_arr
-        black = np.all(region_masked == [0, 0, 0], axis=-1)
-        region_masked[black] = list(pad_value)
+        # Apply the segmentation mask
+        slide_arr = np.array(slide)
+        mask_arr = full_mask.data.astype(bool)
 
-        return Image.fromarray(region_masked.astype(slide.dtype)).convert(color_mode)
+        if slide_arr.shape[:2] != mask_arr.shape:
+            raise ValueError(
+                f"Slide shape {slide_arr.shape[:2]} does not "
+                f"match mask shape {mask_arr.shape}."
+            )
+
+        slide_arr[~mask_arr] = pad_value
+
+        return Image.fromarray(slide_arr)
 
     def read_masked_objects(
         self,

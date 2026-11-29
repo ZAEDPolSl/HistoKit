@@ -1,9 +1,5 @@
 from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Any, ClassVar, Tuple, Union
-
-import numpy as np
-
+from typing import Any, ClassVar
 from ...config import BaseAlgorithmConfig, CollectorConfig
 from ...collectors.image import (
     MaskCollector,
@@ -21,10 +17,10 @@ from ...postprocessing.step import (
 
 
 @dataclass
-class HeThrConfig(BaseAlgorithmConfig):
+class SchreiberConfig(BaseAlgorithmConfig):
     algorithm_name: ClassVar[str] = "HeThr"
     vis_mag: float = 1.0
-    tissdet_mag: float = 2.5
+    segmentation_mag: float = 2.5
     blur_kernel_width: int = 0
     nbins: int = 256
 
@@ -53,7 +49,7 @@ class HeThrConfig(BaseAlgorithmConfig):
         data.update(
             {
                 "vis_mag": self.vis_mag,
-                "tissdet_mag": self.tissdet_mag,
+                "segmentation_mag": self.segmentation_mag,
                 "postprocess_steps": [
                     step.get_config()
                     for step in self.postprocess_steps
