@@ -5,6 +5,26 @@
     max-width: none;
 }
 
+/* Artifact color legend */
+.artifact-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin: 1.2em 0;
+}
+
+
+
+/* Artifact color indicators */
+.artifact-color {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    vertical-align: middle;
+}
+
 .md-typeset .parameter-table table th:first-child,
 .md-typeset .parameter-table table td:first-child {
     min-width: 180px;

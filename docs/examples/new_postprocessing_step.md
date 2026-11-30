@@ -1,12 +1,7 @@
 # Adding a new post-processing step
 
-HistoKit supports custom post-processing operations through a common
-`PostProcessStep` interface. Each post-processing step receives a binary
-mask and returns a processed mask.
-
-To implement a new post-processing step, create a class that inherits
-from `PostProcessStep`, implements the processing logic, and provides
-configuration serialization.
+HistoKit supports adding new post-processing operations through a common
+`PostProcessStep` interface.
 
 ## 1. Inherit from the base class
 
@@ -69,7 +64,7 @@ hardcoding them in the processing logic.
 | `disk_radius` | `2` | Radius of the disk-shaped structuring element. |
 
 !!! note
-    Post-processing steps should preserve the spatial dimensions of
+    In most cases post-processing steps should preserve the spatial dimensions of
     the input mask and return a binary mask compatible with subsequent
     processing steps.
 
@@ -150,14 +145,3 @@ Each step receives the output of the previous operation.
 !!! warning
     The order of post-processing steps may affect the final mask.
     Select the order according to the expected segmentation result.
-
-## Implementation checklist
-
-Before integrating a new post-processing step, verify that:
-
-- :material-check-circle-outline: The class inherits from `PostProcessStep`.
-- :material-check-circle-outline: Operation-specific parameters are defined in the constructor.
-- :material-check-circle-outline: The `__call__()` method implements the post-processing logic.
-- :material-check-circle-outline: The operation returns a binary mask with preserved spatial dimensions.
-- :material-check-circle-outline: The `get_config()` method returns the step name and all configurable parameters.
-- :material-check-circle-outline: The step has been tested independently and in combination with other post-processing steps.

@@ -23,26 +23,10 @@ stages:
     overwrite: false
 
   artifact_detection:
-    enabled: true
+    enabled: false
     algorithm: grandqc
     config_path: ./grandqc.yaml
     parallel_workers: 1
     overwrite: false
     tissue_source:
       dir: None
-
-  statistics:
-    algorithm: true
-    config_path: ./stats.yaml
-    enabled: false
-    parallel_workers: 1
-    artifact_source:
-      dir:   None
-
-  geojson:
-    algorithm: geojson
-    config_path: ./geojson.yaml
-    enabled: false
-    parallel_workers: 3
-    artifact_source:
-      dir:  None

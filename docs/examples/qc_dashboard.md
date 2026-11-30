@@ -2,7 +2,7 @@
 
 The HistoKit Cohort Quality Dashboard is an interactive Streamlit application for exploring whole-slide image (WSI) quality control results. It supports cohort-level analysis, visual inspection of individual slides, and selection of slides for downstream histopathological image analysis.
 
-The dashboard uses previously computed artifact statistics, slide thumbnails, and artifact masks. It does not perform tissue or artifact segmentation itself.
+The dashboard uses previously computed artifact statistics, slide thumbnails, and artifact masks. 
 
 ## :material-youtube: Video tutorial
 
@@ -11,14 +11,6 @@ The dashboard uses previously computed artifact statistics, slide thumbnails, an
 [:material-play-circle: Watch the video tutorial](https://www.youtube.com/watch?v=flFd8zMKkUo){ .md-button }
 
 ## :material-console: Getting started
-
-### Installation
-
-Install the dashboard dependencies in your HistoKit Python environment:
-
-```bash
-pip install --upgrade streamlit pandas plotly pillow
-```
 
 ### Input data
 
@@ -37,17 +29,13 @@ outputs/
 
 ### Launching the dashboard
 
-From the directory containing the dashboard script, run:
+From the directory containing the `Dashboard/run_app.py` script, run:
 
 ```bash
-streamlit run dashboard.py -- --csv ./outputs/slide_stats.csv --thumbnails ./outputs/thumbnails --masks ./outputs/artifact_masks
+streamlit run_app.py -- --csv ./outputs/slide_stats.csv --thumbnails ./outputs/thumbnails --masks ./outputs/artifact_masks
 ```
 
 Open the local URL printed by Streamlit, typically [http://localhost:8501](http://localhost:8501).
-
-!!! note "Script location"
-
-    `dashboard.py` is an example script filename. Replace it with the actual path to the dashboard script in your HistoKit installation. The `--` separator passes the following arguments to the application rather than to Streamlit.
 
 <div class="parameter-table" markdown>
 
@@ -58,10 +46,6 @@ Open the local URL printed by Streamlit, typically [http://localhost:8501](http:
 | `--masks` | Path | Directory containing rendered artifact mask images. |
 
 </div>
-
-!!! warning "Local paths"
-
-    The current script contains machine-specific default paths and a hard-coded logo path. Provide your own input paths and update the sidebar logo path (or remove the logo call) before running it on another machine.
 
 ## :material-table: CSV format
 
@@ -85,68 +69,81 @@ Each row represents one slide. At least one of `filepath` or `basename` must be 
 
 </div>
 
-Example CSV (illustrative data):
+Example CSV:
 
 ```csv
 basename,artifact_pct,artifact_free_pct,Tissue_Fold_pct,Dark_Spot_Foreign_Object_pct,Pen_pct,Edge_Air_Bubble_pct,Out_of_Focus_pct
 slide_001,8,92,2,1,1,1,3
 slide_002,15,85,4,2,1,3,5
 ```
+### :material-view-dashboard-outline: Cohort Overview
 
-Percentages are expressed on a 0–100 scale, not as fractions. The dashboard expects artifact percentages to be computed relative to non-background pixels. Additional CSV columns are preserved in the exported data.
+Displays:
 
-### Image matching
+- Number of slides.
+- Mean artifact-free tissue percentage.
+- Mean artifact percentage.
+- Box plots of available artifact classes.
+- Histogram of total artifact burden.
 
-The dashboard recursively indexes PNG, JPG, JPEG, and WebP files. Image names are matched case-insensitively against the slide identifier, either by exact stem or by a stem beginning with the identifier followed by `_` or `-`.
+### :material-chart-line: Artifact Trends
 
-For example, `slide_001.png` and `slide_001_overlay.png` can both match `slide_001`. Missing images are reported in the interface without preventing statistical analysis. Use unique slide identifiers and unambiguous image filenames.
+Displays interactive line plots of artifact percentages in CSV row order.
 
-## :material-view-dashboard: Dashboard interface
+Users can:
 
-### Cohort Overview
+- Select visible artifact classes.
+- Adjust the artifact threshold.
+- Inspect retained and excluded slide counts.
+- Preview a selected slide with its artifact composition.
 
-Displays the number of slides, mean artifact-free tissue percentage, mean artifact percentage, box plots of available artifact classes, and a histogram of total artifact burden.
+### :material-microscope: Slide Explorer
 
-!!! note "Cohort averages"
+Displays:
 
-    Mean percentages are unweighted across slides. Each slide contributes equally, regardless of its tissue area.
+- Selected slide thumbnail and artifact mask side by side.
+- Artifact-free tissue and total artifact percentages.
+- Horizontal bar chart of available artifact classes.
+- Expandable metadata table.
 
-### Artifact Trends
+### :material-download: Download CSV
 
-Displays interactive line plots of artifact percentages in CSV row order. Users can select visible artifact classes, adjust the artifact threshold, inspect retained and excluded slide counts, and preview a selected slide with its artifact composition.
+Allows users to:
 
-### Slide Explorer
+- Filter slides by maximum total artifact percentage.
+- Search by slide name (case-insensitive).
+- Export the filtered table as `histokit_filtered_stats.csv`.
 
-Displays the selected slide thumbnail and artifact mask side by side, artifact-free and total artifact percentages, a horizontal bar chart of available artifact classes, and an expandable metadata table.
-
-### Download CSV
-
-Filters slides by maximum total artifact percentage and by a case-insensitive slide name search. The filtered table can be exported as `histokit_filtered_stats.csv`. The original CSV is not modified.
+!!! note
+    The original CSV is not modified.
 
 ## :material-filter-outline: Quality-based cohort selection
 
-The default artifact threshold is 10%. The threshold sliders in Artifact Trends and Download CSV are synchronized.
+| Condition | Selection status |
+| :--- | :--- |
+| Total artifact percentage ≤ threshold | :material-check-circle-outline: Retained |
+| Total artifact percentage > threshold | :material-close-circle-outline: Excluded |
+| Missing total artifact percentage | :material-help-circle-outline: Not evaluated |
 
-A slide is excluded when its total artifact percentage exceeds the selected threshold. Slides exactly at the threshold are retained. Slides with missing total artifact percentages are neither counted as retained nor excluded in the trends summary and are omitted by the threshold filter in the export tab.
-
-!!! tip "Selecting a threshold"
-
-    The default 10% threshold is an interactive starting point, not a validated universal quality criterion. Select a threshold appropriate to the downstream task and inspect representative slides before excluding them.
+Slides with missing total artifact percentages are neither counted as
+retained nor excluded in the trends summary and are omitted by the
+threshold filter in the export tab.
 
 ## :material-palette-outline: Artifact colors
 
-<div class="artifact-legend" markdown>
+| Color | Artifact class | HEX code |
+| :---: | :--- | :--- |
+| <span class="artifact-color" style="background-color: #FF6347;"></span> | Tissue Fold | `#FF6347` |
+| <span class="artifact-color" style="background-color: #00FF00;"></span> | Dark Spot / Foreign Object | `#00FF00` |
+| <span class="artifact-color" style="background-color: #FF0000;"></span> | Pen | `#FF0000` |
+| <span class="artifact-color" style="background-color: #FF00FF;"></span> | Edge / Air Bubble | `#FF00FF` |
+| <span class="artifact-color" style="background-color: #4B0082;"></span> | Out of Focus | `#4B0082` |
+| <span class="artifact-color" style="background-color: #03DBFC;"></span> | Total artifacts | `#03DBFC` |
 
-<span style="--artifact-color: #FF6347">Tissue Fold</span>
-<span style="--artifact-color: #00FF00">Dark Spot / Foreign Object</span>
-<span style="--artifact-color: #FF0000">Pen</span>
-<span style="--artifact-color: #FF00FF">Edge / Air Bubble</span>
-<span style="--artifact-color: #4B0082">Out of Focus</span>
-<span style="--artifact-color: #03DBFC">Total artifacts</span>
+The individual artifact colors follow the HistoKit GrandQC visualization
+palette. Cyan is used for the aggregate artifact percentage in dashboard
+charts, not as an additional segmentation class.
 
-</div>
-
-The individual artifact colors follow the HistoKit GrandQC visualization palette. Cyan is used for the aggregate artifact percentage in dashboard charts, not as an additional segmentation class.
 
 ## :material-format-quote-close: Citation
 

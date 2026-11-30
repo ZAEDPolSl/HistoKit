@@ -1,6 +1,6 @@
 # Adding a new segmentation algorithm
 
-HistoKit supports custom segmentation algorithms through a common configuration and segmenter interface. To integrate a new algorithm, create two files containing the configuration and segmenter classes, and register the algorithm in `registry.py`.
+HistoKit supports adding new segmentation algorithms through a common configuration and segmenter interface. To integrate a new algorithm, create two files containing the configuration and segmenter classes, and register the algorithm in `registry.py`.
 
 ## 1. Create a configuration class
 
@@ -42,10 +42,6 @@ class CustomConfig(BaseAlgorithmConfig):
         }
 ```
 
-Override `to_hdf5_dict()` to include algorithm-specific parameters while preserving common configuration fields. The inherited `to_algorithm_dict()` method wraps the serialized configuration together with the algorithm name.
-
-Use `from_dict()` or `from_yaml()` to load the configuration. Unknown dataclass fields are ignored by `from_dict()`. Override `_preprocess_dict()` if custom preprocessing is required.
-
 ## 2. Implement the segmenter
 
 The segmenter must inherit from the abstract `Segmenter` class, defined in `src/histokit/segmentation/base.py`, and implement the `segment()` method.
@@ -70,9 +66,7 @@ class CustomSegmenter(Segmenter):
         raise NotImplementedError("Implement custom segmentation")
 ```
 
-The `segment()` method receives a `Slide` object and must return a dictionary containing segmentation results. Use the configuration object to access algorithm-specific parameters rather than hardcoding them.
-
-The example is a scaffold: import `Slide` from its actual module as needed, implement the segmentation logic, and follow the result format and constructor conventions expected by the pipeline.
+The `segment()` method receives a `Slide` object and must return a dictionary containing segmentation results. 
 
 ### Collecting intermediate outputs
 
@@ -108,7 +102,7 @@ Algorithms can define supported collectors through `collector_registry` and defa
 | --- | --- |
 | `collectors=None` | Use algorithm-specific defaults. |
 | `collectors=[]` | Disable output collection. |
-| `collectors=[...]` | Use explicitly selected collectors. |
+| `collectors=[...]` | Use selected collectors. |
 
 Collectors can be specified by name or as dictionaries with optional parameters:
 
@@ -122,7 +116,7 @@ collectors:
 
 The names above are placeholders and must correspond to entries in the algorithm's collector registry.
 
-The `build_output_collector()` method creates a `CompositeOutputCollector` containing the configured collectors. When no collectors are enabled, it returns a `NoOpOutputCollector`. Enabled collectors require an output directory.
+The `build_output_collector()` method creates a `CompositeOutputCollector` containing the configured collectors. When no collectors are enabled, it returns a `NoOpOutputCollector`. 
 
 ## 3. Register the algorithm
 
@@ -159,16 +153,3 @@ SEGMENTER_REGISTRY = {
 | `config` | Algorithm configuration class. |
 | `segmenter` | Class implementing segmentation logic. |
 | `type` | Segmentation category, e.g. `tissue` or `artifact`. |
-
-## Implementation checklist
-
-Before integrating a new algorithm, verify that:
-
-- :material-check-circle-outline: The configuration inherits from `BaseAlgorithmConfig`.
-- :material-check-circle-outline: Algorithm-specific parameters are included in configuration serialization.
-- :material-check-circle-outline: The segmenter inherits from `Segmenter` and implements `segment()`.
-- :material-check-circle-outline: Output collectors are initialized before emitting outputs, if applicable.
-- :material-check-circle-outline: The algorithm is registered in `SEGMENTER_REGISTRY`.
-- :material-check-circle-outline: The algorithm has been tested with the segmentation pipeline.
-
-

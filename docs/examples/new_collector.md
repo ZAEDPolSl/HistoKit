@@ -5,9 +5,6 @@ HistoKit supports custom output collectors through a common
 pipeline outputs and are responsible for processing, visualizing,
 or saving the generated data.
 
-This mechanism separates segmentation logic from output persistence
-and allows multiple collectors to operate within the same pipeline.
-
 ## 1. Inherit from the base class
 
 All output collectors must inherit from the `OutputCollector` base
@@ -97,13 +94,8 @@ class MaskStatisticsCollector(OutputCollector):
 | `indent` | `4` | Indentation level used for JSON serialization. |
 
 The collector processes mask outputs, calculates foreground and
-background statistics, and saves the results in a dedicated
+background statistics, and saves the results in an
 output directory.
-
-!!! note
-    This example treats all non-zero pixels as foreground and assumes
-    that the input represents a binary mask. Multiclass masks may
-    require class-specific statistics.
 
 ## 3. Filter pipeline outputs
 
@@ -154,7 +146,7 @@ Both filtering mechanisms can be combined when necessary.
 The `metadata` dictionary provides additional information required
 by the collector.
 
-Common metadata fields include:
+Example metadata fields used by available collectors:
 
 | Field | Description |
 | --- | --- |
@@ -177,11 +169,6 @@ For required metadata fields, use direct dictionary access:
 image = np.asarray(output.metadata["image"])
 ```
 
-!!! warning
-    Metadata fields are output-specific and are not guaranteed to
-    be available for every `PipelineOutput`. Ensure that the
-    segmenter provides all metadata required by the collector.
-
 ## 5. Register the collector
 
 To make the collector available through algorithm configuration,
@@ -194,16 +181,6 @@ collector_registry = {
     "mask_statistics": MaskStatisticsCollector,
 }
 ```
-
-The registry key is the identifier used to enable and configure
-the collector.
-
-Collectors can optionally be included in `default_collectors`
-to enable them automatically when no explicit collector
-configuration is provided.
-
-Preserve existing registry entries and default collectors when
-extending an algorithm configuration.
 
 ## 6. Configure the collector
 
@@ -227,18 +204,7 @@ collectors:
       indent: 2
 ```
 
-Multiple collectors can be enabled simultaneously:
-
-```yaml
-collectors:
-  - name: mask_statistics
-    params:
-      indent: 2
-  - thumbnail
-  - mask
-```
-
-All collector identifiers must correspond to entries in the
+All identifiers must correspond to entries in the
 algorithm's `collector_registry`.
 
 The `build_output_collector()` method initializes the configured
@@ -287,15 +253,10 @@ An example of the generated JSON file:
 }
 ```
 
-!!! tip
-    Existing pipeline outputs can be reused by new collectors.
-    Modifying the segmentation logic is only necessary when
-    additional data or metadata must be emitted.
-
 ## Built-in output collectors
 
 HistoKit provides several built-in collectors that can serve
-as references when implementing custom collectors.
+as references when implementing new collectors.
 
 | Collector | Output filter | Description |
 | --- | --- | --- |
@@ -305,18 +266,3 @@ as references when implementing custom collectors.
 | `SegmentationOverlayCollector` | `tissue_overlay` | Draws tissue segmentation contours on a reference image. |
 | `ArtifactOverlayCollector` | `artifact_overlay` | Generates color-coded artifact maps and overlays. |
 | `HistogramCollector` | `histograms` | Generates RGB histogram visualizations with threshold markers. |
-
-## Implementation checklist
-
-Before integrating a new output collector, verify that:
-
-- :material-check-circle-outline: The class inherits from `OutputCollector`.
-- :material-check-circle-outline: Collector-specific parameters are defined in the constructor.
-- :material-check-circle-outline: The `emit()` method implements the output processing logic.
-- :material-check-circle-outline: Unsupported pipeline outputs are ignored.
-- :material-check-circle-outline: Required metadata is provided by the segmenter.
-- :material-check-circle-outline: Output directories are created before saving files.
-- :material-check-circle-outline: The collector does not modify the original pipeline data in place.
-- :material-check-circle-outline: The collector is registered in the algorithm's `collector_registry`.
-- :material-check-circle-outline: The collector can be initialized through algorithm configuration.
-- :material-check-circle-outline: The collector has been tested independently and within the segmentation pipeline.

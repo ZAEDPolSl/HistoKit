@@ -189,9 +189,9 @@ tissue_segmentation:
 
 Detailed algorithm parameters are defined in `gamred.yaml` (see [GaMRed](tissue_detection/gamred.md) for details).
 
-### :material-brain: Artifact detection
+### :material-brain: Artifact segmentation
 
-The artifact detection stage uses GrandQC-based segmentation
+The artifact segmentation stage uses GrandQC-based segmentation
 to identify histological artifacts within whole-slide images.
 
 ```yaml
@@ -327,12 +327,6 @@ stages:
       dir: /path/to/artifact/masks/
 ```
 
-!!! info "Configuration examples"
-
-    The examples above show only the parameters that need to
-    be adjusted in the complete `cohort_wsi.yaml` configuration.
-    They are not standalone configuration files.
-
 ## Outputs
 
 The generated outputs depend on the enabled processing stages,
@@ -389,6 +383,3 @@ outputs/
     - Select the number of parallel workers according to available
       computational resources.
     - Enable logging to find potential errors during processing.
-
-    Once the configuration has been validated, the same settings
-    can be applied consistently across the entire cohort.
