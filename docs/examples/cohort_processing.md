@@ -1,30 +1,44 @@
 # Cohort processing
 
-HistoKit provides a configurable framework for cohort-level processing
-of whole-slide images (WSIs), enabling automated and reproducible
-analysis of large histopathological datasets.
+HistoKit provides a configurable framework for parallel cohort-level processing
+of WSIs and images saved a single layer (PNG, JPG, TIF).
 
 Instead of executing individual processing methods separately, users
 can define a multi-stage processing pipeline using a YAML files.
 
-The main file for WSI processing `configs/cohort_wsi.yaml` contains
-parameters of cohort processing. Parameters for each step can be 
-modified in the configuration file of each algorithm.
+#### Configuration files
+
+HistoKit provides example configurations for processing both single-layer
+images (e.g., PNG image patches) and multi-resolution whole-slide images
+(WSIs, e.g., SVS files).
+
+The configuration files are located in the `scripts_cohort/configs/`
+directory.
+
+| Configuration file | Input type | Description |
+| --- | --- | --- |
+| `cohort_patches.yaml` | Single-layer images | Processing script for your data |
+| `cohort_wsi.yaml` | Whole-slide images (WSIs) |  Processing script for your data |
+| `run_example_patch.yaml` | Single-layer images | Ready to use example |
+| `run_example_wsi.yaml` | Whole-slide images (WSIs) | Ready to use example |
+
+Each configuration file can be customized to specify input data,
+output directories, segmentation algorithms, and processing parameters.
 
 ## Processing workflow
 
 The cohort processing pipeline consists of independent stages that
 can be enabled or disabled depending on the analysis requirements.
 
-| Stage | Algorithm | Description |
-| :--- | :--- | :--- |
-| :material-microscope: Tissue detection | GaMRed | Identifies tissue regions within whole-slide images. |
-| :material-brain: Artifact detection | GrandQC | Detects histological artifacts using deep learning-based segmentation. |
-| :material-chart-box-outline: Statistics | Stats | Computes quantitative statistics based on segmentation results. |
-| :material-vector-polygon: GeoJSON | GeoJSON | Exports segmentation regions as vector-based annotations in GeoJSON format. |
+| Stage | Algorithm | Configuration file | Description |
+| :--- | :--- | :--- | :--- |
+| :material-microscope: Tissue detection | [GaMRed](tissue_detection/gamred.md) | `gamred.yaml` | Tissue region segmentation with GaMRed. |
+| :material-brain: Artifact detection | [GrandQC](artifact_detection/grandqc.md) | `grandqc.yaml` | Artifact segmentation with GrandQC (citation required). |
+| :material-chart-box-outline: Statistics | Stats | `stats.yaml` | Computes artifact statistics. |
+| :material-vector-polygon: GeoJSON | GeoJSON | `geojson.yaml` | Exports results in GeoJSON format and saves patch coordinates for TRIDENT. |
 
 Each stage has its own configuration file, allowing processing
-parameters to be adjusted independently.
+parameters to be adjusted independently, see algorithms websites for the details.
 
 Previously generated segmentation masks can also be supplied as
 input to subsequent processing stages, without repeating the
@@ -32,7 +46,7 @@ entire processing pipeline.
 
 ## Configuration
 
-Cohort processing is controlled through the `cohort_wsi.yaml`
+Cohort processing is controlled through the `cohort_wsi.yaml` and `cohort_patches.yaml`
 configuration file.
 
 The configuration defines:
@@ -43,8 +57,13 @@ The configuration defines:
 - Algorithm selection.
 - Paths to stage-specific configuration files.
 - Number of parallel workers.
-- Overwrite behavior.
+- Overwrite behavior (overwrite existing files or not).
 - Locations of previously generated segmentation masks.
+
+!!! note "Example configuration"
+
+    For processing images saved as single-layer images (e.g., PNG image patches) provide `mag_l0: mag` parameter.
+    With the information about the magnification.
 
 ### Configuration file
 
@@ -62,17 +81,20 @@ stages:
     enabled: false
     algorithm: gamred
     config_path: ./gamred.yaml
-    parallel_workers: 4
+    parallel_workers: 4 # overwrites workers param in the config gamred.yaml
     overwrite: false
+    mag_l0: 10.0 # (only for patches)
 
   artifact_detection:
     enabled: false
     algorithm: grandqc
     config_path: ./grandqc.yaml
-    parallel_workers: 1
+    parallel_workers: 1 # overwrites workers param in the config grandqc.yaml
     overwrite: false
+    mag_l0: 10.0 # (only for patches)
     tissue_source:
-      dir: null
+      dir: null # directory with results calculated in the 
+                # tissue segmentation step will be used
 
   statistics:
     algorithm: stats
@@ -116,9 +138,9 @@ and helps identify slides that could not be processed successfully.
 | Parameter | Type | Example value | Description |
 | :--- | :--- | :--- | :--- |
 | `enabled` | `bool` | `true` | Enables processing logs. |
-| `log_dir` | `str` | `./outputs/logs` | Directory where log files are stored. |
-| `processed_file` | `str` | `processed.csv` | CSV file containing information about successfully processed slides. |
-| `errors_file` | `str` | `errors.csv` | CSV file containing information about processing errors. |
+| `log_dir` | `str` | `./outputs/logs` | Logging directory. |
+| `processed_file` | `str` | `processed.csv` | CSV file with information about successfully processed slides. |
+| `errors_file` | `str` | `errors.csv` | CSV file with information about processing errors. |
 
 ### :material-tune: Common stage parameters
 
@@ -147,9 +169,9 @@ the following parameters.
 
 ## Processing stages
 
-### :material-microscope: Tissue detection
+### :material-microscope: Tissue segmentation
 
-The tissue detection stage identifies tissue regions and separates
+The tissue segmentation stage identifies tissue regions and separates
 them from the slide background.
 
 The GaMRed-based pipeline supports adaptive thresholding,
@@ -157,7 +179,7 @@ artifact removal, morphological post-processing, and adaptive
 filtering of small connected components.
 
 ```yaml
-tissue_detection:
+tissue_segmentation:
   enabled: true
   algorithm: gamred
   config_path: ./gamred.yaml
@@ -165,7 +187,7 @@ tissue_detection:
   overwrite: false
 ```
 
-Detailed algorithm parameters are defined in `gamred.yaml`.
+Detailed algorithm parameters are defined in `gamred.yaml` (see [GaMRed](tissue_detection/gamred.md) for details).
 
 ### :material-brain: Artifact detection
 
@@ -193,10 +215,7 @@ in `grandqc.yaml`.
 !!! note "External model"
 
     GrandQC requires pretrained model weights and is subject to
-    separate licensing and citation requirements.
-
-    See the [Installation Guide](../../installation.md)
-    for model download and configuration instructions.
+    separate licensing and citation requirements. See [GrandQC](artifact_detection/grandqc.md) for details.
 
 ### :material-chart-box-outline: Statistics
 
@@ -314,23 +333,6 @@ stages:
     be adjusted in the complete `cohort_wsi.yaml` configuration.
     They are not standalone configuration files.
 
-## Running cohort processing
-
-Before starting cohort processing:
-
-1. Prepare the input whole-slide image dataset.
-2. Configure the `cohort_wsi.yaml` file.
-3. Enable the required processing stages.
-4. Adjust the algorithm-specific configuration files.
-5. Specify input directories for previously generated masks,
-   if required.
-6. Adjust the number of parallel workers.
-7. Run the cohort processing pipeline.
-
-### Python example
-
-<!-- TODO: Add the cohort processing entry point and usage example. -->
-
 ## Outputs
 
 The generated outputs depend on the enabled processing stages,
@@ -355,12 +357,12 @@ configuration files and enabled processing stages.
 
 ```text
 outputs/
-├── tissue_detection/
+├── tissue_segmentation/
 │   └── gamred/
 │       ├── masks/
 │       └── visualizations/
 │
-├── artifact_detection/
+├── artifact_segmentation/
 │   └── grandqc/
 │       ├── masks/
 │       └── visualizations/

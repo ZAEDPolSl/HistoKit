@@ -153,6 +153,42 @@ model_path: /path/to/models/GrandQC_MPP1.pth
 
 Replace the example `model_path` with the actual path to your downloaded model file.
 
+### Test installation
+
+To verify that HistoKit has been installed correctly, run the
+example segmentation pipelines using the provided configuration files.
+
+From the root directory of the HistoKit repository, navigate to
+the `scripts_cohort` directory:
+
+```bash
+cd scripts_cohort
+```
+
+#### Whole-slide images (SVS)
+
+Run the segmentation pipeline on the example whole-slide image:
+
+```bash
+python run_segmentation_cohort.py --config ./configs/cohort_svs.yaml
+```
+
+#### Standard images (PNG)
+
+Run the segmentation pipeline on the example PNG images:
+
+```bash
+python run_segmentation_cohort.py --config ./configs/cohort_png.yaml
+```
+
+#### Expected results
+
+After successful execution, the segmentation results should be
+generated in the `Examples/Data/example_data/` directory.
+
+If both pipelines complete successfully, your HistoKit installation
+is ready to use.
+
 
 ## Troubleshooting
 

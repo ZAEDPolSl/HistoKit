@@ -42,7 +42,7 @@ stages:
   geojson:
     algorithm: geojson
     config_path: ./geojson.yaml
-    enabled: true
+    enabled: false
     parallel_workers: 3
     artifact_source:
       dir:  None

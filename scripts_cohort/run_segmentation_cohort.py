@@ -3,6 +3,14 @@ import argparse
 from histokit import CohortConfig
 from histokit import CohortRunner
 
+import warnings
+
+warnings.filterwarnings(
+    "ignore",
+    category=FutureWarning,
+    message=r".*torch\.jit\.script.*is deprecated.*"
+)
+
 DESCRIPTION = r"""
 ╔══════════════════════════════════════════════════════════════╗
 ║                         HistoKit                             ║

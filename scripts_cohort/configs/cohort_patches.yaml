@@ -16,7 +16,7 @@ logging:
 
 stages:
   tissue_detection:
-    enabled: false
+    enabled: true
     mag_l0: 10.0
     algorithm: gamred
     config_path: ./gamred.yaml
@@ -24,7 +24,7 @@ stages:
     overwrite: false
 
   artifact_detection:
-    enabled: true
+    enabled: false
     algorithm: grandqc
     config_path: ./grandqc.yaml
     parallel_workers: 1

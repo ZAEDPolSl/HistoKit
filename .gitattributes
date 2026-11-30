@@ -1,2 +1,39 @@
-* text !filter !merge !diff
-*.svs !text !filter !merge !diff
+
+# Automatically detect text files
+* text=auto
+
+# Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.tif binary
+*.tiff binary
+*.svg text
+
+# Whole slide images
+*.svs binary
+*.ndpi binary
+*.mrxs binary
+
+# Scientific data
+*.h5 binary
+*.hdf5 binary
+*.npy binary
+*.npz binary
+
+# Model weights
+*.pt binary
+*.pth binary
+*.onnx binary
+
+# Documents
+*.pdf binary
+
+# R data
+*.RData binary
+*.rds binary
+
+# Shell scripts
+*.sh text eol=lf
