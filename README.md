@@ -35,10 +35,6 @@ It integrates tissue and artifact segmentation, patch extraction,
 stain normalization, and image augmentation into a unified toolkit,
 supporting histopathological image analysis and deep learning workflows.
 
-<p align="center">
-  <img src="https://github.com/user-attachments/assets/5987b387-7b6d-4a5e-9a8d-bff75968955e" alt="HistoKit workflow overview" width="100%">
-</p>
-
 ## ✨ Features
 
 | Feature | Description |
