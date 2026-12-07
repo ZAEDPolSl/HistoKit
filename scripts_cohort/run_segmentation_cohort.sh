@@ -1,5 +1,5 @@
 # for single run
-python run_segmentation_cohort.py --config ./configs/run_example.yaml
+python run_segmentation_cohort.py --config ./configs/run_example_svs.yaml
 
 # with grid search
 cd scripts_cohort

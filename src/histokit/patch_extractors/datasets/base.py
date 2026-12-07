@@ -20,7 +20,6 @@ class PatchDataset(Dataset):
     bbox_list: list[BBox] | None = None,
     patch_writer: PatchImageWriter = None,
     ):
-        self.region = region
         self.patch_size = patch_size
         self.pad_value = pad_value
         self.prep_fn = prep_fn
@@ -38,7 +37,10 @@ class PatchDataset(Dataset):
                 for bbox in bbox_list
             ]
 
-        self.region = region
+        self._region = torch.from_numpy(
+            np.ascontiguousarray(region)
+        ).share_memory_()
+
         self.patch_size = patch_size
         self.pad_value = pad_value
         self.prep_fn = prep_fn
@@ -46,6 +48,10 @@ class PatchDataset(Dataset):
         self.exclude_fn = exclude_fn
         self.patch_writer = patch_writer
         self.coords = {"bbox_idx": [], "x_start": [], "y_start": [], "x_end": [], "y_end": [], "bbox": []}
+
+    @property
+    def region(self):
+        return self._region.numpy()
 
     @abstractmethod
     def get_coords(self):

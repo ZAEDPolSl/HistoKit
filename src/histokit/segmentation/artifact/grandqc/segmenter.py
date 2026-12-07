@@ -154,7 +154,8 @@ class GrandQCSegmenter(Segmenter):
                 ds,
                 batch_size=self.config.batch_size,
                 num_workers=self.config.num_workers,
-                pin_memory=True,
+                pin_memory=False,
+                persistent_workers=False,
             )
 
             # 3. Run GrandQC in batches
@@ -210,10 +211,10 @@ class GrandQCSegmenter(Segmenter):
 
             # 4. Normalize the raw mask by the weights to get the final 
             # confidence maps for each class.
-            raw_mask = np.divide(
+            np.divide(
                 raw_mask,
                 weights[:, :, None],
-                out=np.zeros_like(raw_mask),
+                out=raw_mask,
                 where=weights[:, :, None] != 0,
             )
 

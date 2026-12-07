@@ -8,8 +8,8 @@ extra_css:
 theme:
   name: material
   language: en
-  logo: assets/images/logo.png
-  favicon: assets/images/icon.png
+  logo: assets/images/logo_histokit.png
+  favicon: assets/images/icon_histokit.png
   palette:
     - scheme: default
       primary: black
